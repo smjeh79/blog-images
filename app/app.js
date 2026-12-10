@@ -4,7 +4,6 @@ const pics = []; let busy = false, lastPaths = [];
 const token = () => localStorage.getItem(KEY) || '';
 const enc = p => p.split('/').map(encodeURIComponent).join('/');
 const say = (t, bad) => { $('msg').textContent = t; $('msg').className = bad ? 'bad' : ''; };
-const clean = s => s.normalize('NFC').trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
 
 async function gh(path, opt = {}, tok = token()) {
   let r;
@@ -42,7 +41,7 @@ function draw() {
   $('up').textContent = pics.length ? `${pics.length}장 깃허브에 저장` : '깃허브에 저장';
   $('up').disabled = busy || !pics.length;
   document.querySelectorAll('.file').forEach(e => e.classList.toggle('off', busy));
-  $('cam').disabled = $('alb').disabled = $('name').disabled = $('gear').disabled = busy;
+  $('cam').disabled = $('alb').disabled = $('gear').disabled = busy;
 }
 async function add(e) {
   const files = [...e.target.files]; e.target.value = ''; let bad = 0; busy = true; draw(); say('사진을 준비하고 있어요…');
@@ -52,15 +51,13 @@ async function add(e) {
 $('cam').onchange = $('alb').onchange = add;
 
 $('up').onclick = async () => {
-  const name = clean($('name').value);
-  if (!name) { say('무슨 사진인지 먼저 적어 주세요.', true); return $('name').focus(); }
   busy = true; draw(); let n = 0, total = pics.length; const added = [];
   try {
     while (pics.length) {
       say(`저장하는 중이에요… ${n + 1}/${total}`);
       const p = pics[0], d = new Date(Date.now() + 9 * 36e5).toISOString();
-      p.path ||= `my-photos/${name}/${d.slice(0, 10)}_${d.slice(11, 19).replace(/:/g, '')}_${Math.random().toString(36).slice(2, 6)}.jpg`;
-      const body = JSON.stringify({ message: `사진 추가: ${name}`, branch: 'main', content: await b64(p.blob) });
+      p.path ||= `my-photos/${d.slice(0, 10)}/${d.slice(11, 19).replace(/:/g, '')}_${Math.random().toString(36).slice(2, 6)}.jpg`;
+      const body = JSON.stringify({ message: '사진 추가', branch: 'main', content: await b64(p.blob) });
       for (let t = 0; ; t++) try { await gh('/contents/' + enc(p.path), { method: 'PUT', body }); break; }
         catch (e) {
           // 422: 이전 시도가 실제로는 저장됐는데 응답만 끊긴 경우
@@ -78,11 +75,10 @@ $('up').onclick = async () => {
 
 function show(paths) {
   lastPaths = paths;
-  const key = p => p.split('/').pop(), list = [...paths].sort((a, b) => key(b).localeCompare(key(a)));
-  $('names').replaceChildren(...[...new Set(list.map(p => p.split('/')[1]))].map(n => { const o = document.createElement('option'); o.value = n; return o; }));
+  const list = [...paths].sort().reverse();
   $('saved').replaceChildren(...list.slice(0, 30).map(p => {
     const f = document.createElement('figure'), i = new Image(), c = document.createElement('figcaption');
-    i.loading = 'lazy'; i.src = `https://raw.githubusercontent.com/${REPO}/main/${enc(p)}`; i.alt = c.textContent = p.split('/')[1];
+    i.loading = 'lazy'; i.src = `https://raw.githubusercontent.com/${REPO}/main/${enc(p)}`; c.textContent = p.split('/')[1]; i.alt = `${c.textContent} 사진`;
     f.append(i, c); return f;
   }));
   $('none').textContent = list.length ? '' : '아직 저장한 사진이 없어요.';
