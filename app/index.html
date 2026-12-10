@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; img-src 'self' blob: https://raw.githubusercontent.com; style-src 'self' 'unsafe-inline'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#c8452d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="블로그 사진">
+<title>블로그 사진</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#fff8f3;color:#2b211d;font:17px/1.5 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:520px;margin:auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center}h1{font-size:22px;margin:8px 0}h2{font-size:18px;margin:28px 0 8px}
+label{display:block;font-weight:700;margin:16px 0 6px}input[type=text],input[type=password]{width:100%;font:inherit;padding:13px;border:1px solid #bda9a0;border-radius:10px;background:#fff;color:inherit}
+button,.btn{display:flex;align-items:center;justify-content:center;font:inherit;font-weight:700;min-height:52px;border:0;border-radius:12px;padding:8px 14px;background:#c8452d;color:#fff;text-decoration:none;cursor:pointer}
+.sub{background:#f1e0d6;color:#5b2d20}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.wide{width:100%;margin-top:14px}
+button:disabled,.off{opacity:.45;pointer-events:none}.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;font-size:0;cursor:pointer}
+:focus-visible,.file:focus-within{outline:3px solid #1d5fbf;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}figure{margin:0;position:relative}figure img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;background:#ead9cf}
+figcaption{font-size:13px;overflow-wrap:anywhere}figure button{position:absolute;top:0;right:0;min-height:44px;width:44px;padding:0;background:#2b211dcc;border-radius:8px}
+#msg:empty{display:none}#msg{position:sticky;bottom:12px;background:#fff;border:1px solid #bda9a0;border-radius:10px;padding:10px 14px;margin-top:12px;font-weight:700;white-space:pre-line}#msg.bad{color:#a31515}.note{font-size:15px;color:#6a564d}ol{padding-left:22px}li{margin:8px 0}
+</style></head><body><main>
+<header><h1>📷 블로그 사진</h1><button class="sub" id="gear">설정</button></header>
+<section id="setup" hidden>
+<h2>처음 한 번만 설정해요</h2>
+<ol><li>아래 버튼을 눌러 깃허브에 로그인해요.</li><li><b>Repository access</b>에서 <b>Only select repositories</b>를 고르고 <b>blog-images</b>만 선택해요.</li><li>맨 아래 <b>Generate token</b>을 누르고, 나온 글자(github_pat_…)를 복사해요.</li><li>여기로 돌아와 아래 칸에 붙여넣어요.</li></ol>
+<a class="btn sub" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=blog-photo-app&description=Blog+photo+upload&target_name=smjeh79&expires_in=366&contents=write">깃허브에서 열쇠 만들기</a>
+<label for="tok">열쇠(토큰)</label><input id="tok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+<p class="note">열쇠는 이 휴대폰에만 저장돼요. 다른 사람에게 보내지 마세요.</p>
+<button class="wide" id="save">저장하고 시작</button><button class="wide sub" id="forget">이 휴대폰에서 열쇠 지우기</button></section>
+<section id="home" hidden>
+<label for="name">무슨 사진인가요?</label><input id="name" type="text" list="names" maxlength="30" placeholder="예: 김치전, 롱패딩"><datalist id="names"></datalist>
+<div class="row"><div class="btn file">사진 찍기<input id="cam" aria-label="사진 찍기" type="file" accept="image/*" capture="environment"></div><div class="btn sub file">앨범에서 고르기<input id="alb" aria-label="앨범에서 고르기" type="file" accept="image/*" multiple></div></div>
+<div class="grid" id="picked"></div><button class="wide" id="up" disabled>깃허브에 저장</button>
+<p class="note">저장한 사진은 인터넷에 공개돼요. 얼굴이나 주소가 보이는 사진은 피해 주세요. 사진 속 위치 정보는 자동으로 지워져요.</p>
+<h2>저장된 사진</h2><div class="grid" id="saved"></div><p class="note" id="none"></p></section>
+<div id="msg" role="status" aria-live="polite"></div>
+</main><script src="app.js"></script></body></html>
